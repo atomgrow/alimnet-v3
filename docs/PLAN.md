@@ -19,27 +19,35 @@ Alcance: titularidad de las cuentas de servicio (no los usuarios finales de Alim
 
 ## Orden
 
-1. **Hostinger: cancelar Premium Web Hosting.** No toca dominio ni correo. (Hecho o en curso.)
-2. **DNS a Cloudflare (cuenta Atomgrow), sin transferir el dominio todavía.**
-   - Agregar `alimnet.com` como zona, copiar todos los registros actuales (A/CNAME a Vercel, registros de Resend SPF/DKIM, MX).
-   - Cambiar nameservers en Hostinger. Verificar que el sitio y los mails de Resend siguen funcionando.
-3. **Email Routing: `info@alimnet.com` reenvía a `tomas@atomgrow.net`.** Gratis, sin migrar mails viejos.
-   - Crear usuario `tomas@atomgrow.net` en Supabase Auth y ponerle `role = 'admin'` en `profiles`. Probar login y `/admin`. Luego quitar `info@alimnet.com` de `ADMIN_EMAILS` en `src/app/login/page.tsx`.
-   - Después de verificar, desactivar la renovación de Hostinger Email (antes del 2027-03-29).
-   - Si falla algo, se mantiene Hostinger hasta marzo 2027.
-4. **Titularidad de cuentas de servicio** (una por vez, verificando después de cada una):
-   - Supabase: transferir el proyecto a la organización de Atomgrow.
-   - Resend: mover/recrear cuenta en Atomgrow, re-verificar dominio, rotar `RESEND_API_KEY`.
-   - Anthropic: crear clave en la organización de Atomgrow, rotar `ANTHROPIC_API_KEY`.
-   - Google Cloud: transferir el proyecto (Maps) o recrearlo, rotar `GOOGLE_MAPS_API_KEY` y `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`, ajustar restricciones de dominio.
-5. **Quitar pagos (Stripe y MercadoPago) de la web, de forma temporal.**
-   - Afecta solo `src/app/api/donations/*` y la UI de donaciones.
-   - Ocultar la UI y deshabilitar las rutas, no borrar la lógica. Desactivar webhooks en cada panel.
-   - Retirar `STRIPE_*` y `MERCADOPAGO_*` de las variables de entorno cuando esté verificado.
-6. **Vercel: transferir el proyecto a la cuenta/equipo de Atomgrow** (no se sale de Vercel por ahora).
-   - Verificar variables de entorno y dominio tras la transferencia.
-   - Salir de Vercel (Cloudflare Workers con OpenNext) queda como evaluación futura.
-7. **Transferir el dominio a Cloudflare Registrar.** Sin apuro: desbloquear en Hostinger, pedir código, transferir. Suma 1 año al vencimiento actual.
+Hoy (urgente):
+1. **Hostinger: cancelar Premium Web Hosting** (Facturación → Suscripciones → Cancelar suscripción). La prueba vence 2026-12-05. No toca dominio ni correo.
+2. **Reenvío de `info@alimnet.com` a `tomas@atomgrow.net` desde Hostinger** (hPanel → Emails → Reenvíos) y rescatar el mail del comercio del 3 de diciembre desde el webmail.
+
+Cuenta de Hostinger:
+3. **Mover la cuenta personal de Hostinger a `atomgrow.net@gmail.com`** (hoy: `tomasvukojicic@gmail.com`). Cambiar el email de la cuenta, el contacto del dominio (Propiedad del dominio) y activar 2FA. Va antes de transferir el dominio, porque el código de autorización llega por mail. (Se asume `atomgrow.net@gmail.com`; el mensaje decía `alimnet.net@gmail.com`: confirmar.)
+
+DNS y correo:
+4. **Cloudflare (cuenta `atomgrow.net@gmail.com`, 2FA).** Agregar `alimnet.com` plan Free. Copiar todos los registros (sitio en Vercel, Resend SPF/DKIM, MX, Google). Revisar con Claude antes de seguir.
+5. **Cambiar nameservers en Hostinger** a los de Cloudflare. Verificar sitio y mails de Resend.
+6. **Email Routing:** `info@alimnet.com` a `tomas@atomgrow.net`. Verificar y probar con un mail externo. Gmail: "Enviar como" `info@`. Después desactivar la renovación del Email de Hostinger (vence 2027-03-29). Si falla algo, se mantiene Hostinger hasta marzo 2027.
+
+Control del código:
+7. **GitHub: proteger `main`** (PR obligatorio).
+8. **Admin en Supabase:** crear usuario `tomas@atomgrow.net` y poner `role = 'admin'` en `profiles`. Probar login y `/admin`. Luego quitar `info@alimnet.com` de `ADMIN_EMAILS` en `src/app/login/page.tsx`.
+
+Titularidad (una por vez, verificando después de cada una; invitar como propietario, verificar, recién después quitar la cuenta vieja):
+9. **Supabase:** organización Atomgrow y transferir el proyecto.
+10. **Vercel:** equipo Atomgrow y transferir el proyecto (no se sale de Vercel por ahora). Verificar variables de entorno y dominio.
+11. **Resend:** cuenta Atomgrow, re-verificar dominio.
+12. **Anthropic y Google Cloud (Maps):** crear/transferir bajo Atomgrow, ajustar restricciones de dominio.
+
+Código (en ramas, con Codex desarrollando y Claude auditando):
+13. **Quitar pagos (Stripe y MercadoPago)** de la web: ocultar UI y deshabilitar `src/app/api/donations/*`, desactivar webhooks, no borrar la lógica.
+14. **Quitar `@vercel/analytics` y `@vercel/speed-insights`** si se decide salir de Vercel (por ahora se mantienen).
+
+Cierre:
+15. **Rotar claves** (`RESEND_API_KEY`, `ANTHROPIC_API_KEY`, Google Maps, Supabase) y actualizar el entorno de producción en el mismo momento. Quitar la clave por defecto de `src/lib/supabase.ts`.
+16. **Transferir el dominio a Cloudflare Registrar** (sin apuro): desbloquear en Hostinger, pedir código, transferir. Suma 1 año al vencimiento actual.
 
 ## Seguimiento del brief de agentes
 
