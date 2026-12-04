@@ -24,6 +24,14 @@ import Header from '@/components/Header';
 import AlimnetLoader from '@/components/AlimnetLoader';
 import ImageCropper from '@/components/ImageCropper';
 
+// Extrae un detalle legible de un error de Supabase/JS para mostrarlo y registrarlo
+const describeError = (err: any): string => {
+  if (!err) return 'Error desconocido';
+  const parts = [err.message, err.details, err.hint, err.code ? `código ${err.code}` : null, err.statusCode ? `HTTP ${err.statusCode}` : null]
+    .filter(Boolean);
+  return parts.length ? parts.join(' | ') : String(err);
+};
+
 export default function MerchantRegistrationPage() {
   const router = useRouter();
   const [step, setStep] = useState(1);
@@ -31,6 +39,7 @@ export default function MerchantRegistrationPage() {
   const [isMobile, setIsMobile] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [user, setUser] = useState<any>(null);
   const [loadingAuth, setLoadingAuth] = useState(true);
 
@@ -144,8 +153,8 @@ export default function MerchantRegistrationPage() {
         setFormData((prev: any) => ({ ...prev, gallery_images: newGallery }));
       }
     } catch (err) {
-      console.error(err);
-      setUploadError('Error al subir imagen. Reintentá.');
+      console.error('[registro-comercio] error al subir imagen:', err);
+      setUploadError(`Error al subir la imagen: ${describeError(err)}. Si sigue pasando, mandanos una captura de este mensaje a info@alimnet.com.`);
     } finally {
       setSaving(false);
       setCroppingImage(null);
@@ -165,6 +174,7 @@ export default function MerchantRegistrationPage() {
 
   const handleSubmit = async () => {
     setLoading(true);
+    setSubmitError(null);
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { router.push('/login'); return; }
@@ -172,6 +182,7 @@ export default function MerchantRegistrationPage() {
       // 1. Crear el comercio
       const { data: merchantData, error: merchantError } = await supabase.from('merchants').insert([{
         owner_id: user.id,
+        created_by: user.id,
         name: formData.name,
         bio_short: formData.bio_short,
         type: formData.types,
@@ -229,8 +240,8 @@ export default function MerchantRegistrationPage() {
 
       router.push('/perfil');
     } catch (err) {
-      console.error(err);
-      alert('Hubo un error al registrar el comercio.');
+      console.error('[registro-comercio] error al crear el comercio:', err);
+      setSubmitError(`No pudimos registrar el comercio: ${describeError(err)}. Mandanos una captura de este mensaje a info@alimnet.com y lo resolvemos enseguida.`);
     } finally {
       setLoading(false);
     }
@@ -433,6 +444,13 @@ export default function MerchantRegistrationPage() {
                   <InputField label="Web / Linktree" sub="Tu portal oficial o catálogo" value={formData.website_url} onChange={(v: string) => setFormData({...formData, website_url: v})} placeholder="https://..." />
                   <InputField label="Google Maps" sub="Link de tu ubicación" value={formData.google_maps_url} onChange={(v: string) => setFormData({...formData, google_maps_url: v})} placeholder="https://goo.gl/maps/..." />
                </div>
+
+               {submitError && (
+                 <div style={{ marginBottom: '2rem', padding: '1rem', background: '#FFF2F2', border: '1px solid #D32F2F', borderRadius: '14px', display: 'flex', alignItems: 'center', gap: '10px', color: '#D32F2F', fontSize: '0.85rem', fontWeight: '850' }}>
+                    <AlertCircle size={18} />
+                    {submitError}
+                 </div>
+               )}
 
                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4rem' }}>
                   <button onClick={handleBack} style={{ padding: '0.8rem', color: '#2D3A20', background: 'transparent', border: 'none', fontWeight: '900', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.85rem' }}><ChevronLeft size={16} /> Volver</button>

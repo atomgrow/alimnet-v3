@@ -41,6 +41,13 @@ Alcance: titularidad de las cuentas de servicio (no los usuarios finales de Alim
    - Salir de Vercel (Cloudflare Workers con OpenNext) queda como evaluación futura.
 7. **Transferir el dominio a Cloudflare Registrar.** Sin apuro: desbloquear en Hostinger, pedir código, transferir. Suma 1 año al vencimiento actual.
 
+## Seguimiento del brief de agentes
+
+- Estructura de agentes: ver `CLAUDE.md`, `.claude/agents/web.md`, `docs/agentes/atilio.md`.
+- Gmail: configurar "Enviar como" `info@alimnet.com` una vez activo Email Routing.
+- Rotar claves al final, después de transferir cuentas (invitar como propietario, verificar, recién después quitar la cuenta vieja).
+- Rama de desarrollo `v3-puliendo` mencionada en el brief: hoy el repo solo tiene `main`; las ramas se crean por tarea.
+
 ## Riesgos
 
 - Concentrar todo en un solo Gmail: activar 2FA con llaves/app y definir un contacto de recuperación.
