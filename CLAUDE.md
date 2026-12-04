@@ -14,8 +14,15 @@ Next.js 16 (App Router), React 19, Supabase (auth, base, storage), Resend (mails
 
 ## Roles
 - Atilio (asistente de Tomás): no escribe código. Abre issues en GitHub con etiqueta `pedido-ceo`. Ver `docs/agentes/atilio.md`.
-- CTO: la sesión de Claude Code sobre este repo. Toma pedidos, planifica, delega, revisa.
-- Agente Web: subagente (`.claude/agents/web.md`). Único subagente por ahora.
+- Claude (CTO): cabeza de todo. Toma pedidos, planifica, escribe las tareas para Codex y **audita todo lo que Codex hace** antes de que Tomás apruebe.
+- Codex: desarrolla. Trabaja en ramas y abre PR. Lee `AGENTS.md`. Nunca mergea.
+- Agente Web: subagente de Claude (`.claude/agents/web.md`) para cambios chicos o revisión puntual.
+
+## Flujo de desarrollo
+1. Pedido (issue `pedido-ceo`) → Claude lo planifica y define la tarea con criterios de aceptación.
+2. Codex implementa en una rama y abre PR.
+3. Claude audita el PR: seguridad (claves, RLS), correctitud, `tsc`/`build`, alcance (que no toque más de lo pedido). Deja el resultado en el PR.
+4. Tomás aprueba el merge. Sin su OK, nada va a `main`.
 
 ## Cómo se prueba
 - `npm run lint`, `npx tsc --noEmit`, `npm run build`.
