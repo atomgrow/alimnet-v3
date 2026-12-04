@@ -7,6 +7,9 @@ import { Mail, Lock, ArrowRight, AlertCircle } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { setAuthCookie } from '@/lib/auth-utils';
 
+// Admins por email (solo redirección; el permiso real es profiles.role = 'admin')
+const ADMIN_EMAILS = ['tomas@atomgrow.net', 'info@alimnet.com'];
+
 function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -25,7 +28,7 @@ function LoginContent() {
 
         // Espera mínima para que el navegador guarde todo bien
         setTimeout(() => {
-          if (session.user.email === 'info@alimnet.com') {
+          if (ADMIN_EMAILS.includes(session.user.email ?? '')) {
             window.location.href = '/admin';
           } else {
             window.location.href = redirectTo;
@@ -41,7 +44,7 @@ function LoginContent() {
         console.log("Sesión encontrada manualmente al cargar.");
         setAuthCookie(session);
         setTimeout(() => {
-          window.location.href = session.user.email === 'info@alimnet.com' ? '/admin' : redirectTo;
+          window.location.href = ADMIN_EMAILS.includes(session.user.email ?? '') ? '/admin' : redirectTo;
         }, 300);
       }
     };
@@ -80,7 +83,7 @@ function LoginContent() {
         
         // REDIRECCIÓN DIRECTA PARA NO DEPENDER SOLO DEL LISTENER
         setTimeout(() => {
-          if (data.user?.email === 'info@alimnet.com') {
+          if (ADMIN_EMAILS.includes(data.user?.email ?? '')) {
             window.location.href = '/admin';
           } else {
             window.location.href = '/mi-cuenta';
