@@ -6,6 +6,7 @@ import {
   Heart, ShieldCheck, Instagram, Linkedin, Mail, Sparkles, Globe 
 } from 'lucide-react';
 import DonationHub from '@/components/donations/DonationHub';
+import { PAYMENTS_ENABLED } from '@/lib/feature-flags';
 
 export default function SostenerAlimnetPage() {
   return (
@@ -53,7 +54,16 @@ export default function SostenerAlimnetPage() {
 
         {/* 🚀 BLOQUE UNIFICADO STARTUP STYLE (HORIZONTAL) */}
         <section style={{ padding: '0 1rem 6rem 1rem', display: 'flex', justifyContent: 'center' }}>
-            <DonationHub />
+            {PAYMENTS_ENABLED ? (
+              <DonationHub />
+            ) : (
+              <div style={{ maxWidth: '640px', textAlign: 'center', background: 'white', border: '1.5px solid #E4EBDD', borderRadius: '32px', padding: '2.5rem 2rem' }}>
+                <h2 style={{ fontSize: '1.4rem', fontWeight: '1000', color: 'var(--primary-dark)', marginBottom: '0.8rem' }}>Los aportes están en pausa por ahora</h2>
+                <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', lineHeight: '1.6', fontWeight: '600', margin: 0 }}>
+                  Estamos reorganizando Alimnet. Mientras tanto, la mejor forma de sostenerla es sumar tu palabra: validá productores y compartila con tu comunidad. Si querés colaborar de otra manera, escribinos a info@alimnet.com.
+                </p>
+              </div>
+            )}
         </section>
 
         {/* ACCIÓN COMUNITARIA: TU PALABRA ES PODER */}

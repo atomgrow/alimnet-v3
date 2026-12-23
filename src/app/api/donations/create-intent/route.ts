@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { PAYMENTS_ENABLED } from '@/lib/feature-flags';
 import Stripe from 'stripe';
 import { MercadoPagoConfig, Preference } from 'mercadopago';
 
@@ -24,6 +25,9 @@ const MAX_AMOUNT_USD = 10000;
 const MAX_AMOUNT_ARS = 10000000;
 
 export async function POST(req: Request) {
+    if (!PAYMENTS_ENABLED) {
+        return NextResponse.json({ error: 'Los aportes están pausados temporalmente.' }, { status: 503 });
+    }
     try {
         const body = await req.json();
         console.log('--- Intent Creation Start ---');

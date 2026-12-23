@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { PAYMENTS_ENABLED } from '@/lib/feature-flags';
 import Stripe from 'stripe';
 import { MercadoPagoConfig, Payment } from 'mercadopago';
 import { getAdminClient } from '@/lib/supabase';
@@ -106,6 +107,9 @@ const getMPClient = () => {
 const WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET;
 
 export async function POST(req: Request) {
+    if (!PAYMENTS_ENABLED) {
+        return NextResponse.json({ error: 'Los aportes están pausados temporalmente.' }, { status: 503 });
+    }
     const payload = await req.text();
     const sig = req.headers.get('stripe-signature');
     const supabase = getAdminClient();

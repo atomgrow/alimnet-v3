@@ -42,11 +42,11 @@ Titularidad (una por vez, verificando después de cada una; invitar como propiet
 12. **Anthropic y Google Cloud (Maps):** crear/transferir bajo Atomgrow, ajustar restricciones de dominio.
 
 Código (en ramas, con Codex desarrollando y Claude auditando):
-13. **Quitar pagos (Stripe y MercadoPago)** de la web: ocultar UI y deshabilitar `src/app/api/donations/*`, desactivar webhooks, no borrar la lógica.
+13. **Quitar pagos (Stripe y MercadoPago)** de la web: HECHO en rama (flag `PAYMENTS_ENABLED`, apagado por defecto; `/sostener` muestra aviso y las rutas `donations/*` responden 503). Falta desactivar los webhooks en los paneles de Stripe y MercadoPago. Para reactivar: `NEXT_PUBLIC_PAYMENTS_ENABLED=true`.
 14. **Quitar `@vercel/analytics` y `@vercel/speed-insights`** si se decide salir de Vercel (por ahora se mantienen).
 
 Cierre:
-15. **Rotar claves** (`RESEND_API_KEY`, `ANTHROPIC_API_KEY`, Google Maps, Supabase) y actualizar el entorno de producción en el mismo momento. Quitar la clave por defecto de `src/lib/supabase.ts`.
+15. **Rotar claves.** La clave por defecto de Supabase ya se sacó de `src/lib/supabase.ts` (HECHO en rama): antes de mergear, confirmar que `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` estén cargadas en Vercel, o el deploy falla. Además `src/lib/auth-utils.ts` tiene hardcodeado el nombre de cookie con el ref del proyecto Supabase (`keagrrvtzmsukcmzxqrl`): si algún día se crea un proyecto nuevo, cambiarlo. (`RESEND_API_KEY`, `ANTHROPIC_API_KEY`, Google Maps, Supabase) y actualizar el entorno de producción en el mismo momento. Quitar la clave por defecto de `src/lib/supabase.ts`.
 16. **Transferir el dominio a Cloudflare Registrar** (sin apuro): desbloquear en Hostinger, pedir código, transferir. Suma 1 año al vencimiento actual.
 
 ## Seguimiento del brief de agentes
