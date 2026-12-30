@@ -136,8 +136,8 @@ const MapComponent = ({ providers, center = [-34.6037, -58.3816], zoom = 11, onI
         <MapResizer />
         <ZoomControl position="bottomright" />
         <TileLayer
-          attribution='&copy; CARTO'
-          url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         {providers.map((p) => (
           <Marker 

@@ -31,7 +31,7 @@ Replace the contents of `/Users/tomasvukojicic/.gemini/antigravity/mcp_config.js
       "args": [
         "-y",
         "@modelcontextprotocol/server-postgres",
-        "postgresql://postgres:k2RwZOynFi45ZgMZ@db.keagrrvtzmsukcmzxqrl.supabase.co:5432/postgres"
+        "postgresql://postgres:<DB_PASSWORD>@db.keagrrvtzmsukcmzxqrl.supabase.co:5432/postgres"
       ],
       "env": {
         "PATH": "/Users/tomasvukojicic/.nvm/versions/node/v24.14.0/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"

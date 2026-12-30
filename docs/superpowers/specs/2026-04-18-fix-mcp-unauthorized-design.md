@@ -9,7 +9,7 @@ Switch from the hosted HTTP bridge to a direct connection using the `@modelconte
 ### Technical Details
 - **Target File:** `/Users/tomasvukojicic/.gemini/antigravity/mcp_config.json`
 - **MCP Server:** `@modelcontextprotocol/server-postgres`
-- **Database URL:** `postgresql://postgres:k2RwZOynFi45ZgMZ@db.keagrrvtzmsukcmzxqrl.supabase.co:5432/postgres`
+- **Database URL:** `postgresql://postgres:<DB_PASSWORD>@db.keagrrvtzmsukcmzxqrl.supabase.co:5432/postgres`
 - **Environment Stability:** 
   - Ensure `PATH` includes the Node.js binary directory: `/Users/tomasvukojicic/.nvm/versions/node/v24.14.0/bin`.
   - Use absolute path for `npx` if necessary: `/Users/tomasvukojicic/.nvm/versions/node/v24.14.0/bin/npx`.
