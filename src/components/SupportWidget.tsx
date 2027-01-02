@@ -8,6 +8,8 @@ import AlimnetLoader from './AlimnetLoader';
 export default function SupportWidget() {
   const [isOpen, setIsOpen] = useState(false);
   const [message, setMessage] = useState('');
+  const [contact, setContact] = useState('');
+  const [isGuest, setIsGuest] = useState(false);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [lang, setLang] = useState<'es' | 'en'>('es');
@@ -21,15 +23,20 @@ export default function SupportWidget() {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    supabase.auth.getUser().then(({ data: { user } }) => setIsGuest(!user));
+  }, [isOpen]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!message.trim()) return;
+    if (!message.trim() || (isGuest && !contact.trim())) return;
 
     setSending(true);
     try {
       const { data: { user } } = await supabase.auth.getUser();
       let metadata: any = {
-        email: user?.email || 'Visita Anónima',
+        email: user?.email || contact.trim() || 'Visita Anónima',
         lang: lang,
       };
 
@@ -55,6 +62,7 @@ export default function SupportWidget() {
 
       setSent(true);
       setMessage('');
+      setContact('');
       setTimeout(() => {
         setSent(false);
         setIsOpen(false);
@@ -107,8 +115,18 @@ export default function SupportWidget() {
                     style={textarea}
                     autoFocus
                   />
+                  {isGuest && (
+                    <input
+                      type="text"
+                      value={contact}
+                      onChange={(e) => setContact(e.target.value)}
+                      placeholder={lang === 'es' ? 'Tu email o WhatsApp' : 'Your email or WhatsApp'}
+                      required
+                      style={{ ...textarea, height: 'auto' }}
+                    />
+                  )}
                   <button 
-                    disabled={sending || !message.trim()}
+                    disabled={sending || !message.trim() || (isGuest && !contact.trim())}
                     style={{ 
                       ...sendBtn, 
                       opacity: sending || !message.trim() ? 0.5 : 1,

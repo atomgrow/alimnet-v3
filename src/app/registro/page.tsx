@@ -15,6 +15,7 @@ export default function RegistroPage() {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [confirmEmail, setConfirmEmail] = useState('');
 
   const handleRegister = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -50,9 +51,19 @@ export default function RegistroPage() {
     }
 
     if (data.user) {
-      if (data.session) {
-        setAuthCookie(data.session);
+      // Supabase devuelve identities vacío cuando el correo ya tiene cuenta
+      if (data.user.identities && data.user.identities.length === 0) {
+        setError('Ese correo ya tiene una cuenta. Iniciá sesión.');
+        setLoading(false);
+        return;
       }
+      // Sin sesión: falta confirmar el correo. Avisar en vez de rebotar al login.
+      if (!data.session) {
+        setConfirmEmail(formData.email.trim().toLowerCase());
+        setLoading(false);
+        return;
+      }
+      setAuthCookie(data.session);
       // 1. Detect user language
       const userLang = navigator.language?.startsWith('es') ? 'es' : 'en';
 
@@ -105,6 +116,19 @@ export default function RegistroPage() {
       <main style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
         <div style={{ maxWidth: '450px', width: '100%', background: 'white', borderRadius: '40px', padding: '3.5rem', boxShadow: '0 20px 50px rgba(63, 82, 50, 0.1)', animation: 'scaleUp 0.4s ease-out' }}>
           
+          {confirmEmail ? (
+            <div style={{ textAlign: 'center' }}>
+              <Mail size={40} color="var(--primary)" />
+              <h1 style={{ fontSize: '1.8rem', fontWeight: '950', color: 'var(--primary-dark)', margin: '1rem 0' }}>Revisá tu correo</h1>
+              <p style={{ color: 'var(--text-secondary)', fontWeight: '550', lineHeight: '1.6', marginBottom: '2rem' }}>
+                Te mandamos un mail a <strong>{confirmEmail}</strong>. Tocá el enlace para confirmar tu cuenta (mirá también en spam) y después iniciá sesión.
+              </p>
+              <button type="button" onClick={() => router.push('/login')} className="button button-primary" style={{ width: '100%', padding: '1rem', borderRadius: '16px' }}>
+                Ir a iniciar sesión
+              </button>
+            </div>
+          ) : (
+          <>
           <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
             <h1 style={{ fontSize: '2.2rem', fontWeight: '950', color: 'var(--primary-dark)', marginBottom: '0.5rem' }}>Únete a la Red</h1>
             <p style={{ color: 'var(--text-secondary)', fontWeight: '550' }}>Sé parte de la comunidad que elige alimentos reales.</p>
@@ -207,6 +231,8 @@ export default function RegistroPage() {
               </button>
             </p>
           </div>
+          </>
+          )}
         </div>
       </main>
 

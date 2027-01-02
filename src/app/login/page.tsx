@@ -68,7 +68,9 @@ function LoginContent() {
         console.error("Error al entrar:", authError.message);
         setError(authError.message.includes('Invalid login') 
           ? 'Email o contraseña incorrectos.' 
-          : authError.message
+          : authError.message.includes('Email not confirmed')
+            ? 'Falta confirmar tu correo. Buscá el mail de Alimnet (mirá también en spam).'
+            : authError.message
         );
         setLoading(false);
         return;
